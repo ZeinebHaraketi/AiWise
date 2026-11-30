@@ -22,9 +22,25 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  preferences  UserPreferences?
+
 
   @@unique([email])
   @@map("user")
+}
+
+model UserPreferences {
+  userId          String   @id
+  role            String?
+  appearance      String   @default("Dark")
+  language        String   @default("English")
+  timezone        String   @default("UTC")
+  productUpdates  Boolean  @default(true)
+  weeklyDigest    Boolean  @default(false)
+  securityAlerts  Boolean  @default(true)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
 }
 
 model Session {

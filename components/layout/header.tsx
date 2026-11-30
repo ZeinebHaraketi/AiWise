@@ -10,6 +10,7 @@ export function Header() {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const { data: session } = authClient.useSession();
 
   async function handleSignOut() {
     setIsSigningOut(true);
@@ -63,9 +64,23 @@ export function Header() {
             aria-label="User menu"
             aria-expanded={isMenuOpen}
           >
-            <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#38bdf8] text-xs font-bold text-white">
-              Z
-            </span>
+            {session?.user.image ? (
+              <img
+                src={session.user.image}
+                alt="Profile"
+                className="size-8 rounded-full border border-white/10 object-cover"
+              />
+            ) : (
+              <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#38bdf8] text-xs font-bold text-white">
+                {session?.user.name
+                  ?.split(" ")
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((part) => part[0])
+                  .join("")
+                  .toUpperCase() || "U"}
+              </span>
+            )}
             <ChevronDown size={14} className="hidden text-slate-400 sm:block" />
           </button>
 
