@@ -1,81 +1,58 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   FolderKanban,
   Plus,
   Search,
-  MoreHorizontal,
   Clock3,
   CheckCircle2,
-  CircleDashed,
-  ArrowUpRight,
   LayoutGrid,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
-type ProjectStatus = "In Progress" | "Draft" | "Completed";
+import type {
+  Project,
+  ProjectInput,
+} from "@/features/projects/types/project.types";
 
-type Project = {
-  id: number;
-  name: string;
-  description: string;
-  category: string;
-  status: ProjectStatus;
-  updatedAt: string;
-  progress: number;
-};
+import { ProjectCard } from "@/components/projects/cards/project-card";
 
-const initialProjects: Project[] = [
-  {
-    id: 1,
-    name: "AI Marketing Strategy",
-    description: "A complete marketing strategy powered by AI insights.",
-    category: "Marketing",
-    status: "In Progress",
-    updatedAt: "Updated 2 hours ago",
-    progress: 68,
-  },
-  {
-    id: 2,
-    name: "Brand Identity Concept",
-    description: "Building a visual identity for a new creative brand.",
-    category: "Design",
-    status: "In Progress",
-    updatedAt: "Updated yesterday",
-    progress: 42,
-  },
-  {
-    id: 3,
-    name: "Content Creation Hub",
-    description: "Organizing ideas and workflows for content production.",
-    category: "Content",
-    status: "Draft",
-    updatedAt: "Updated 3 days ago",
-    progress: 0,
-  },
-  {
-    id: 4,
-    name: "Customer Insights",
-    description: "Exploring customer behavior and market opportunities.",
-    category: "Research",
-    status: "Completed",
-    updatedAt: "Completed last week",
-    progress: 100,
-  },
-];
-
-const statusStyles: Record<ProjectStatus, string> = {
-  "In Progress": "bg-purple-500/10 text-purple-300 border-purple-500/20",
-  Draft: "bg-slate-500/10 text-slate-300 border-slate-500/20",
-  Completed: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
-};
+import { projectService } from "@/features/projects/services/project.service";
+import { CreateProjectModal } from "@/components/projects/modals/create-project-modal";
+import { EditProjectModal } from "@/components/projects/modals/edit-project-modal";
 
 export function ProjectsWorkspace() {
-  const [projects, setProjects] = useState(initialProjects);
+  const router = useRouter();
+
+  const [projects, setProjects] = useState<Project[]>([]);
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
-  const [menuProject, setMenuProject] = useState<number | null>(null);
+  const [menuProject, setMenuProject] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+  useEffect(() => {
+    async function fetchProjects() {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        const data = await projectService.getProjects();
+
+        setProjects(data);
+      } catch (error) {
+        console.error("Fetch projects error:", error);
+        setError("Unable to load your projects. Please try again.");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchProjects();
+  }, []);
 
   const filters = ["All", "In Progress", "Draft", "Completed"];
 
@@ -83,7 +60,9 @@ export function ProjectsWorkspace() {
     return projects.filter((project) => {
       const matchesSearch =
         project.name.toLowerCase().includes(search.toLowerCase()) ||
-        project.description.toLowerCase().includes(search.toLowerCase()) ||
+        (project.description ?? "")
+          .toLowerCase()
+          .includes(search.toLowerCase()) ||
         project.category.toLowerCase().includes(search.toLowerCase());
 
       const matchesFilter =
@@ -93,29 +72,61 @@ export function ProjectsWorkspace() {
     });
   }, [projects, search, activeFilter]);
 
-  function createProject() {
-    const name = window.prompt("Enter your project name:");
-    if (!name?.trim()) return;
+  async function createProject(input: ProjectInput) {
+    try {
+      setError(null);
 
-    setProjects((current) => [
-      {
-        id: Date.now(),
-        name: name.trim(),
-        description: "Your new project. Start adding ideas and tasks.",
-        category: "General",
-        status: "Draft",
-        updatedAt: "Created just now",
-        progress: 0,
-      },
-      ...current,
-    ]);
-    setActiveFilter("All");
-    setSearch("");
+      const project = await projectService.createProject(input);
+
+      setProjects((current) => [project, ...current]);
+      setActiveFilter("All");
+      setSearch("");
+    } catch (error) {
+      console.error("Create project error:", error);
+      throw error;
+    }
   }
 
-  function deleteProject(id: number) {
-    setProjects((current) => current.filter((project) => project.id !== id));
-    setMenuProject(null);
+  async function deleteProject(id: string) {
+    try {
+      setError(null);
+
+      await projectService.deleteProject(id);
+
+      setProjects((current) => current.filter((project) => project.id !== id));
+
+      setMenuProject(null);
+    } catch (error) {
+      console.error("Delete project error:", error);
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to delete project. Please try again.",
+      );
+    }
+  }
+
+  async function updateProject(input: ProjectInput) {
+    if (!editingProject) return;
+
+    try {
+      const updatedProject = await projectService.updateProject(
+        editingProject.id,
+        input,
+      );
+
+      setProjects((current) =>
+        current.map((project) =>
+          project.id === updatedProject.id ? updatedProject : project,
+        ),
+      );
+
+      setEditingProject(null);
+    } catch (error) {
+      console.error("Update project error:", error);
+      throw error;
+    }
   }
 
   return (
@@ -141,7 +152,7 @@ export function ProjectsWorkspace() {
         </div>
 
         <button
-          onClick={createProject}
+          onClick={() => setIsCreateModalOpen(true)}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-purple-600 px-5 py-3 text-sm font-medium text-white shadow-lg shadow-purple-950/30 transition hover:bg-purple-500"
         >
           <Plus size={18} />
@@ -230,96 +241,40 @@ export function ProjectsWorkspace() {
           </span>
         </div>
 
-        {filteredProjects.length > 0 ? (
+        {isLoading ? (
+          <div className="rounded-2xl border border-white/[0.07] bg-[#111827] px-6 py-16 text-center">
+            <div className="mx-auto size-8 animate-spin rounded-full border-2 border-purple-500/20 border-t-purple-400" />
+            <p className="mt-4 text-sm text-slate-400">
+              Loading your projects...
+            </p>
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-red-500/20 bg-red-500/5 px-6 py-12 text-center">
+            <p className="text-sm text-red-300">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-4 rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 transition hover:bg-white/[0.05]"
+            >
+              Try again
+            </button>
+          </div>
+        ) : filteredProjects.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
             {filteredProjects.map((project) => (
-              <article
+              <ProjectCard
                 key={project.id}
-                className="group relative rounded-2xl border border-white/[0.07] bg-[#111827] p-5 transition duration-300 hover:-translate-y-1 hover:border-purple-500/30 hover:shadow-xl hover:shadow-purple-950/10"
-              >
-                <div className="mb-5 flex items-start justify-between">
-                  <div className="flex size-11 items-center justify-center rounded-xl bg-purple-500/10 text-purple-300">
-                    <FolderKanban size={21} />
-                  </div>
-
-                  <div className="relative">
-                    <button
-                      onClick={() =>
-                        setMenuProject(
-                          menuProject === project.id ? null : project.id
-                        )
-                      }
-                      aria-label={`Options for ${project.name}`}
-                      className="rounded-lg p-2 text-slate-500 transition hover:bg-white/[0.06] hover:text-white"
-                    >
-                      <MoreHorizontal size={20} />
-                    </button>
-
-                    {menuProject === project.id && (
-                      <div className="absolute right-0 top-10 z-10 w-36 rounded-xl border border-white/10 bg-[#1a2233] p-1 shadow-xl">
-                        <button
-                          onClick={() => deleteProject(project.id)}
-                          className="w-full rounded-lg px-3 py-2 text-left text-sm text-red-300 transition hover:bg-red-500/10"
-                        >
-                          Delete project
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mb-4">
-                  <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    {project.category}
-                  </span>
-                  <h3 className="mt-2 text-lg font-semibold text-white transition group-hover:text-purple-300">
-                    {project.name}
-                  </h3>
-                  <p className="mt-2 min-h-10 text-sm leading-5 text-slate-400">
-                    {project.description}
-                  </p>
-                </div>
-
-                <div className="mb-5">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${statusStyles[project.status]}`}
-                  >
-                    {project.status === "Completed" ? (
-                      <CheckCircle2 size={13} />
-                    ) : project.status === "Draft" ? (
-                      <CircleDashed size={13} />
-                    ) : (
-                      <Clock3 size={13} />
-                    )}
-                    {project.status}
-                  </span>
-                </div>
-
-                <div className="mb-5">
-                  <div className="mb-2 flex justify-between text-xs">
-                    <span className="text-slate-500">Progress</span>
-                    <span className="text-slate-300">{project.progress}%</span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-purple-500 to-sky-400 transition-all"
-                      style={{ width: `${project.progress}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-white/[0.06] pt-4">
-                  <span className="text-xs text-slate-500">
-                    {project.updatedAt}
-                  </span>
-                  <button
-                    aria-label={`Open ${project.name}`}
-                    className="rounded-lg p-2 text-slate-500 transition hover:bg-purple-500/10 hover:text-purple-300"
-                  >
-                    <ArrowUpRight size={17} />
-                  </button>
-                </div>
-              </article>
+                project={project}
+                isMenuOpen={menuProject === project.id}
+                onToggleMenu={() =>
+                  setMenuProject(menuProject === project.id ? null : project.id)
+                }
+                onEdit={() => {
+                  setEditingProject(project);
+                  setMenuProject(null);
+                }}
+                onDelete={() => deleteProject(project.id)}
+                onOpen={() => router.push(`/projects/${project.id}`)}
+              />
             ))}
           </div>
         ) : (
@@ -334,6 +289,18 @@ export function ProjectsWorkspace() {
           </div>
         )}
       </div>
+
+      <CreateProjectModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onSubmit={createProject}
+      />
+
+      <EditProjectModal
+        project={editingProject}
+        onClose={() => setEditingProject(null)}
+        onSubmit={updateProject}
+      />
     </div>
   );
 }

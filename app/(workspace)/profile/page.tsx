@@ -1,11 +1,6 @@
 
-import { SettingsWorkspace } from "@/features/settings/settings-workspace";
+import { ProfileWorkspace } from "@/features/profile/profile-workspace";
 
 export default function ProfilePage() {
-  return (
-    <SettingsWorkspace
-      title="Your profile"
-      subtitle="The person behind the possibilities."
-    />
-  );
+  return <ProfileWorkspace />;
 }
