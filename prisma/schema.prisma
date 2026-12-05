@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -13,32 +8,32 @@ datasource db {
 }
 
 model User {
-  id            String    @id
+  id            String           @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean          @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
   sessions      Session[]
   accounts      Account[]
-  preferences  UserPreferences?
-
+  preferences   UserPreferences?
+  projects      Project[]
 
   @@unique([email])
   @@map("user")
 }
 
 model UserPreferences {
-  userId          String   @id
-  role            String?
-  appearance      String   @default("Dark")
-  language        String   @default("English")
-  timezone        String   @default("UTC")
-  productUpdates  Boolean  @default(true)
-  weeklyDigest    Boolean  @default(false)
-  securityAlerts  Boolean  @default(true)
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String  @id
+  role           String?
+  appearance     String  @default("Dark")
+  language       String  @default("English")
+  timezone       String  @default("UTC")
+  productUpdates Boolean @default(true)
+  weeklyDigest   Boolean @default(false)
+  securityAlerts Boolean @default(true)
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_preferences")
 }
@@ -90,3 +85,77 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
+
+model Project {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  goal        String?
+  category    String    @default("General")
+  status      String    @default("Draft")
+  priority    String    @default("Medium")
+  progress    Int       @default(0)
+  startDate   DateTime?
+  dueDate     DateTime?
+  tags        String[]  @default([])
+  techStack   String[]  @default([])
+  githubUrl   String?
+  demoUrl     String?
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  milestones  ProjectMilestone[]
+  tasks       ProjectTask[]
+
+  @@index([userId])
+  @@map("project")
+}
+
+
+
+model ProjectMilestone {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  status      String   @default("Pending")
+  dueDate     DateTime?
+  position    Int      @default(0)
+
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  tasks       ProjectTask[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+  @@map("project_milestone")
+}
+
+model ProjectTask {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  status      String   @default("Todo")
+  priority    String   @default("Medium")
+  dueDate     DateTime?
+  completedAt DateTime?
+  position    Int      @default(0)
+
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  milestoneId String?
+  milestone   ProjectMilestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([milestoneId])
+  @@map("project_task")
+}
+

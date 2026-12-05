@@ -1,7 +1,7 @@
-
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -34,15 +34,17 @@ export function Sidebar() {
       {/* Brand */}
       <Link
         href="/dashboard"
-        className="mb-9 flex items-center justify-center gap-3 px-1 lg:justify-start"
+        aria-label="AIWISE Dashboard"
+        className="mb-9 flex items-center justify-center px-1 lg:justify-start"
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#8b5cf6]/15 text-[#a78bfa]">
-          <Zap size={20} />
-        </span>
-
-        <span className="hidden text-lg font-bold tracking-wide text-white lg:block">
-          AIWISE
-        </span>
+        <Image
+          src="/logo_aiwise-split (2).png"
+          alt="AIWISE"
+          width={150}
+          height={50}
+          priority
+          className="h-auto w-10 object-contain lg:w-[150px]"
+        />
       </Link>
 
       {/* Workspace label */}
@@ -70,9 +72,7 @@ export function Sidebar() {
             >
               <Icon
                 size={18}
-                className={`shrink-0 ${
-                  isActive ? "text-[#a78bfa]" : ""
-                }`}
+                className={`shrink-0 ${isActive ? "text-[#a78bfa]" : ""}`}
               />
               <span className="hidden lg:block">{item.label}</span>
             </Link>
