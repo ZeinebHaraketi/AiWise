@@ -11,9 +11,11 @@ import {
   taskStatuses,
   taskPriorities,
 } from "@/features/projects/constants/task.constants";
+import type { Milestone } from "@/features/projects/types/milestone.types";
 
 type EditTaskModalProps = {
   task: Task;
+  milestones: Milestone[];
   onClose: () => void;
   onSubmit: (
     taskId: string,
@@ -21,7 +23,12 @@ type EditTaskModalProps = {
   ) => Promise<void>;
 };
 
-export function EditTaskModal({ task, onClose, onSubmit }: EditTaskModalProps) {
+export function EditTaskModal({
+  task,
+  milestones,
+  onClose,
+  onSubmit,
+}: EditTaskModalProps) {
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description ?? "");
   const [status, setStatus] = useState<TaskStatus>(task.status);
@@ -29,6 +36,7 @@ export function EditTaskModal({ task, onClose, onSubmit }: EditTaskModalProps) {
   const [dueDate, setDueDate] = useState(
     task.dueDate ? task.dueDate.slice(0, 10) : "",
   );
+  const [milestoneId, setMilestoneId] = useState(task.milestoneId ?? "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -50,7 +58,7 @@ export function EditTaskModal({ task, onClose, onSubmit }: EditTaskModalProps) {
         status,
         priority,
         dueDate,
-        milestoneId: task.milestoneId,
+        milestoneId: milestoneId || null,
         position: task.position,
       });
 
@@ -127,6 +135,23 @@ export function EditTaskModal({ task, onClose, onSubmit }: EditTaskModalProps) {
               {taskPriorities.map((taskPriority) => (
                 <option key={taskPriority} value={taskPriority}>
                   {taskPriority}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-300">
+              Milestone
+            </label>
+            <select
+              value={milestoneId}
+              onChange={(event) => setMilestoneId(event.target.value)}
+              className="w-full rounded-xl border border-white/10 bg-[#080b16] px-4 py-3 text-sm text-white outline-none focus:border-purple-500"
+            >
+              <option value="">No milestone</option>
+              {milestones.map((milestone) => (
+                <option key={milestone.id} value={milestone.id}>
+                  {milestone.title}
                 </option>
               ))}
             </select>
