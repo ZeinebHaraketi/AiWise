@@ -11,17 +11,26 @@ import {
   taskPriorities,
 } from "@/features/projects/constants/task.constants";
 
+import type { Milestone } from "@/features/projects/types/milestone.types";
+
 type CreateTaskModalProps = {
+  milestones: Milestone[];
   onClose: () => void;
   onSubmit: (data: Omit<TaskInput, "projectId">) => Promise<void>;
 };
 
-export function CreateTaskModal({ onClose, onSubmit }: CreateTaskModalProps) {
+export function CreateTaskModal({
+  milestones,
+  onClose,
+  onSubmit,
+}: CreateTaskModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<TaskStatus>("Todo");
   const [priority, setPriority] = useState<TaskPriority>("Medium");
   const [dueDate, setDueDate] = useState("");
+  const [milestoneId, setMilestoneId] = useState("");
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,7 +52,7 @@ export function CreateTaskModal({ onClose, onSubmit }: CreateTaskModalProps) {
         status,
         priority,
         dueDate,
-        milestoneId: null,
+        milestoneId: milestoneId || null,
         position: 0,
       });
 
@@ -149,6 +158,25 @@ export function CreateTaskModal({ onClose, onSubmit }: CreateTaskModalProps) {
                 ))}
               </select>
             </div>
+          </div>
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-300">
+              Milestone
+            </label>
+
+            <select
+              value={milestoneId}
+              onChange={(event) => setMilestoneId(event.target.value)}
+              className="w-full rounded-xl border border-white/10 bg-[#080b16] px-4 py-3 text-sm text-white outline-none focus:border-purple-500"
+            >
+              <option value="">No milestone</option>
+
+              {milestones.map((milestone) => (
+                <option key={milestone.id} value={milestone.id}>
+                  {milestone.title}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-300">

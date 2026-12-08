@@ -12,7 +12,10 @@ import { taskService } from "@/features/projects/services/task.service";
 import { milestoneService } from "@/features/projects/services/milestone.service";
 
 import type { Task, TaskInput } from "@/features/projects/types/task.types";
-import type { Milestone } from "@/features/projects/types/milestone.types";
+import type {
+  Milestone,
+  MilestoneInput,
+} from "@/features/projects/types/milestone.types";
 
 import { ProjectHeader } from "@/components/projects/details/sections/project-header";
 import { ProjectOverview } from "@/components/projects/details/sections/project-overview";
@@ -20,6 +23,7 @@ import { ProjectStatistics } from "@/components/projects/details/sections/projec
 import { useRouter } from "next/navigation";
 
 import { ProjectTasks } from "@/components/projects/details/sections/project-tasks";
+import { ProjectMilestones } from "@/components/projects/details/sections/project-milestones";
 
 type ProjectDetailsProps = {
   projectId: string;
@@ -95,6 +99,42 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
     );
   }
 
+  async function handleCreateMilestone(
+    data: Omit<MilestoneInput, "projectId">,
+  ) {
+    const newMilestone = await milestoneService.createMilestone(
+      projectId,
+      data,
+    );
+
+    setMilestones((currentMilestones) => [...currentMilestones, newMilestone]);
+  }
+
+  async function handleUpdateMilestone(
+    milestoneId: string,
+    data: Partial<Omit<MilestoneInput, "projectId">>,
+  ) {
+    const updatedMilestone = await milestoneService.updateMilestone(
+      projectId,
+      milestoneId,
+      data,
+    );
+
+    setMilestones((currentMilestones) =>
+      currentMilestones.map((milestone) =>
+        milestone.id === milestoneId ? updatedMilestone : milestone,
+      ),
+    );
+  }
+
+  async function handleDeleteMilestone(milestoneId: string) {
+    await milestoneService.deleteMilestone(projectId, milestoneId);
+
+    setMilestones((currentMilestones) =>
+      currentMilestones.filter((milestone) => milestone.id !== milestoneId),
+    );
+  }
+
   const totalTasks = tasks.length;
 
   const completedTasks = tasks.filter((task) => task.status === "Done").length;
@@ -134,9 +174,16 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
 
       <ProjectTasks
         tasks={tasks}
+        milestones={milestones}
         onCreateTask={handleCreateTask}
         onUpdateTask={handleUpdateTask}
         onDeleteTask={handleDeleteTask}
+      />
+      <ProjectMilestones
+        milestones={milestones}
+        onCreateMilestone={handleCreateMilestone}
+        onUpdateMilestone={handleUpdateMilestone}
+        onDeleteMilestone={handleDeleteMilestone}
       />
       {isEditModalOpen && (
         <EditProjectModal

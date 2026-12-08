@@ -8,11 +8,13 @@ import { CreateTaskModal } from "@/components/projects/modals/create-task-modal"
 import type { TaskInput } from "@/features/projects/types/task.types";
 import { EditTaskModal } from "@/components/projects/modals/edit-task-modal";
 import { DeleteTaskModal } from "@/components/projects/modals/delete-task-modal";
+import type { Milestone } from "@/features/projects/types/milestone.types";
 
 import { CalendarDays } from "lucide-react";
 
 type ProjectTasksProps = {
   tasks: Task[];
+  milestones: Milestone[];
   onCreateTask: (data: Omit<TaskInput, "projectId">) => Promise<void>;
   onUpdateTask: (
     taskId: string,
@@ -23,6 +25,7 @@ type ProjectTasksProps = {
 
 export function ProjectTasks({
   tasks,
+  milestones,
   onCreateTask,
   onUpdateTask,
   onDeleteTask,
@@ -164,6 +167,7 @@ export function ProjectTasks({
 
       {isCreateModalOpen && (
         <CreateTaskModal
+          milestones={milestones}
           onClose={() => setIsCreateModalOpen(false)}
           onSubmit={onCreateTask}
         />
@@ -172,6 +176,7 @@ export function ProjectTasks({
       {selectedTask && (
         <EditTaskModal
           task={selectedTask}
+          milestones={milestones}
           onClose={() => setSelectedTask(null)}
           onSubmit={onUpdateTask}
         />
