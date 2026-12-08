@@ -181,6 +181,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
       />
       <ProjectMilestones
         milestones={milestones}
+        projectProgress={project.progress}
         onCreateMilestone={handleCreateMilestone}
         onUpdateMilestone={handleUpdateMilestone}
         onDeleteMilestone={handleDeleteMilestone}

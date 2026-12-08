@@ -14,8 +14,11 @@ import { CreateMilestoneModal } from "@/components/projects/modals/create-milest
 import { EditMilestoneModal } from "@/components/projects/modals/edit-milestone-modal";
 import { DeleteMilestoneModal } from "@/components/projects/modals/delete-milestone-modal";
 
+import { MilestoneConstellation } from "@/components/projects/details/constellation/milestone-constellation";
+
 type ProjectMilestonesProps = {
   milestones: Milestone[];
+  projectProgress: number;
   onCreateMilestone: (data: Omit<MilestoneInput, "projectId">) => Promise<void>;
   onUpdateMilestone: (
     milestoneId: string,
@@ -26,6 +29,7 @@ type ProjectMilestonesProps = {
 
 export function ProjectMilestones({
   milestones,
+  projectProgress,
   onCreateMilestone,
   onUpdateMilestone,
   onDeleteMilestone,
@@ -36,6 +40,18 @@ export function ProjectMilestones({
   );
   const [milestoneToDelete, setMilestoneToDelete] = useState<Milestone | null>(
     null,
+  );
+
+  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string | null>(
+    null,
+  );
+
+  const [viewMode, setViewMode] = useState<"constellation" | "list">(
+    "constellation",
+  );
+
+  const activeMilestone = milestones.find(
+    (milestone) => milestone.id === selectedMilestoneId,
   );
 
   return (
@@ -52,6 +68,31 @@ export function ProjectMilestones({
           </p>
         </div>
 
+        <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-[#111827] p-1">
+          <button
+            type="button"
+            onClick={() => setViewMode("constellation")}
+            className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
+              viewMode === "constellation"
+                ? "bg-purple-500/20 text-purple-300"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            Constellation
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
+              viewMode === "list"
+                ? "bg-purple-500/20 text-purple-300"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            List
+          </button>
+        </div>
         <button
           type="button"
           onClick={() => setIsCreateModalOpen(true)}
@@ -104,6 +145,16 @@ export function ProjectMilestones({
             Create your first milestone to structure your project.
           </p>
         </div>
+      ) : viewMode === "constellation" ? (
+        <MilestoneConstellation
+          milestones={milestones}
+          projectProgress={projectProgress}
+
+          selectedMilestoneId={selectedMilestoneId}
+          onSelectMilestone={(milestone) =>
+            setSelectedMilestoneId(milestone.id)
+          }
+        />
       ) : (
         <div className="space-y-3">
           {milestones.map((milestone) => (
@@ -130,7 +181,7 @@ export function ProjectMilestones({
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-              {/* Milestone details */}
+
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-3">
@@ -165,7 +216,51 @@ export function ProjectMilestones({
           ))}
         </div>
       )}
+      {viewMode === "constellation" && activeMilestone && (
+        <div className="mt-5 rounded-xl border border-purple-500/20 bg-purple-500/5 p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-purple-400">
+                Selected milestone
+              </p>
 
+              <h3 className="mt-2 text-lg font-semibold text-white">
+                {activeMilestone.title}
+              </h3>
+
+              <span
+                className={`mt-2 inline-flex rounded-full border px-3 py-1 text-xs font-medium ${
+                  milestoneStatusStyles[activeMilestone.status]
+                }`}
+              >
+                {activeMilestone.status}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSelectedMilestone(activeMilestone)}
+              className="rounded-lg border border-slate-700 p-2 text-slate-400 transition hover:border-purple-500 hover:text-purple-400"
+              title="Edit milestone"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+          </div>
+
+          {activeMilestone.description && (
+            <p className="mt-4 text-sm text-slate-400">
+              {activeMilestone.description}
+            </p>
+          )}
+
+          {activeMilestone.dueDate && (
+            <p className="mt-4 flex items-center gap-2 text-xs text-slate-400">
+              <CalendarDays className="h-4 w-4" />
+              Due {new Date(activeMilestone.dueDate).toLocaleDateString()}
+            </p>
+          )}
+        </div>
+      )}
       {isCreateModalOpen && (
         <CreateMilestoneModal
           onClose={() => setIsCreateModalOpen(false)}
