@@ -1,12 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarDays, Plus, Pencil, Trash2, Flag } from "lucide-react";
 
-import type {
-  Milestone,
-  MilestoneInput,
-} from "@/features/projects/types/milestone.types";
+import type { Milestone, MilestoneInput } from "@/types/milestone.types";
 
 import { milestoneStatusStyles } from "@/features/projects/constants/milestone.constants";
 
@@ -19,6 +16,8 @@ import { MilestoneConstellation } from "@/components/projects/details/constellat
 type ProjectMilestonesProps = {
   milestones: Milestone[];
   projectProgress: number;
+  selectedMilestoneId?: string | null;
+  onMilestoneSelectionHandled?: () => void;
   onCreateMilestone: (data: Omit<MilestoneInput, "projectId">) => Promise<void>;
   onUpdateMilestone: (
     milestoneId: string,
@@ -30,6 +29,8 @@ type ProjectMilestonesProps = {
 export function ProjectMilestones({
   milestones,
   projectProgress,
+  selectedMilestoneId: timelineMilestoneId,
+  onMilestoneSelectionHandled,
   onCreateMilestone,
   onUpdateMilestone,
   onDeleteMilestone,
@@ -49,6 +50,19 @@ export function ProjectMilestones({
   const [viewMode, setViewMode] = useState<"constellation" | "list">(
     "constellation",
   );
+
+  useEffect(() => {
+    if (!timelineMilestoneId) return;
+
+    const milestone = milestones.find(
+      (item) => item.id === timelineMilestoneId,
+    );
+
+    if (milestone) {
+      setSelectedMilestone(milestone);
+      onMilestoneSelectionHandled?.();
+    }
+  }, [timelineMilestoneId, milestones, onMilestoneSelectionHandled]);
 
   const activeMilestone = milestones.find(
     (milestone) => milestone.id === selectedMilestoneId,
@@ -149,7 +163,6 @@ export function ProjectMilestones({
         <MilestoneConstellation
           milestones={milestones}
           projectProgress={projectProgress}
-
           selectedMilestoneId={selectedMilestoneId}
           onSelectMilestone={(milestone) =>
             setSelectedMilestoneId(milestone.id)

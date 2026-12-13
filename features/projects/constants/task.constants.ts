@@ -2,7 +2,7 @@
 import type {
   TaskPriority,
   TaskStatus,
-} from "@/features/projects/types/task.types";
+} from "@/types/task.types";
 
 export const taskStatuses: TaskStatus[] = [
   "Todo",

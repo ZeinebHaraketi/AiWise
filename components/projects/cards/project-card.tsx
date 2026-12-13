@@ -9,7 +9,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-import type { Project } from "@/features/projects/types/project.types";
+import type { Project } from "@/types/project.types";
 import { statusStyles } from "@/features/projects/constants/project.constants";
 
 type ProjectCardProps = {

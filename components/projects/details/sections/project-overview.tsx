@@ -7,7 +7,7 @@ import {
   Globe,
   TrendingUp,
 } from "lucide-react";
-import type { Project } from "@/features/projects/types/project.types";
+import type { Project } from "@/types/project.types";
 
 type ProjectOverviewProps = {
   project: Project;

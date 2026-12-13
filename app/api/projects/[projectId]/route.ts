@@ -164,7 +164,6 @@ export async function PATCH(
       "category",
       "status",
       "priority",
-      "progress",
       "startDate",
       "dueDate",
       "tags",
@@ -190,7 +189,6 @@ export async function PATCH(
       category?: string;
       status?: string;
       priority?: string;
-      progress?: number;
       startDate?: Date | null;
       dueDate?: Date | null;
       tags?: string[];
@@ -283,21 +281,6 @@ export async function PATCH(
       updateData.priority = data.priority;
     }
 
-    if ("progress" in data) {
-      if (
-        typeof data.progress !== "number" ||
-        !Number.isInteger(data.progress) ||
-        data.progress < 0 ||
-        data.progress > 100
-      ) {
-        return NextResponse.json(
-          { error: "Progress must be an integer between 0 and 100" },
-          { status: 400 },
-        );
-      }
-
-      updateData.progress = data.progress;
-    }
 
     if ("startDate" in data) {
       if (!isValidDate(data.startDate)) {

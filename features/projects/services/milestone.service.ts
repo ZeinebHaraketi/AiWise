@@ -1,20 +1,14 @@
-
-import type {
-  Milestone,
-  MilestoneInput,
-} from "@/features/projects/types/milestone.types";
+import type { Milestone, MilestoneInput } from "@/types/milestone.types";
 
 type MilestoneResponse = {
   milestone?: Milestone;
   milestones?: Milestone[];
+  progress?: number;
   message?: string;
   error?: string;
 };
 
-async function request<T>(
-  url: string,
-  options?: RequestInit,
-): Promise<T> {
+async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, options);
   const data: MilestoneResponse = await response.json();
 
@@ -37,7 +31,7 @@ export const milestoneService = {
   async createMilestone(
     projectId: string,
     input: Omit<MilestoneInput, "projectId">,
-  ): Promise<Milestone> {
+  ): Promise<{ milestone: Milestone; progress: number }> {
     const data = await request<MilestoneResponse>(
       `/api/projects/${projectId}/milestones`,
       {
@@ -51,14 +45,21 @@ export const milestoneService = {
       throw new Error("Milestone creation failed.");
     }
 
-    return data.milestone;
+    if (typeof data.progress !== "number") {
+      throw new Error("Milestone progress was not returned.");
+    }
+
+    return {
+      milestone: data.milestone,
+      progress: data.progress,
+    };
   },
 
   async updateMilestone(
     projectId: string,
     milestoneId: string,
     input: Partial<Omit<MilestoneInput, "projectId">>,
-  ): Promise<Milestone> {
+  ): Promise<{ milestone: Milestone; progress: number }> {
     const data = await request<MilestoneResponse>(
       `/api/projects/${projectId}/milestones/${milestoneId}`,
       {
@@ -72,18 +73,31 @@ export const milestoneService = {
       throw new Error("Milestone update failed.");
     }
 
-    return data.milestone;
+    if (typeof data.progress !== "number") {
+      throw new Error("Milestone progress was not returned.");
+    }
+
+    return {
+      milestone: data.milestone,
+      progress: data.progress,
+    };
   },
 
   async deleteMilestone(
     projectId: string,
     milestoneId: string,
-  ): Promise<void> {
-    await request<MilestoneResponse>(
+  ): Promise<number> {
+    const data = await request<MilestoneResponse>(
       `/api/projects/${projectId}/milestones/${milestoneId}`,
       {
         method: "DELETE",
       },
     );
+
+    if (typeof data.progress !== "number") {
+      throw new Error("Milestone progress was not returned.");
+    }
+
+    return data.progress;
   },
 };

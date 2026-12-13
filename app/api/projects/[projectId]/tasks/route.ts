@@ -1,43 +1,26 @@
-
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { updateProjectProgress } from "@/features/projects/utils/project-progress.utils";
 
 type RouteContext = {
   params: Promise<{ projectId: string }>;
 };
 
-const taskStatuses = [
-  "Todo",
-  "In Progress",
-  "In Review",
-  "Done",
-  "Cancelled",
-];
+const taskStatuses = ["Todo", "In Progress", "In Review", "Done", "Cancelled"];
 
-const taskPriorities = [
-  "Low",
-  "Medium",
-  "High",
-  "Critical",
-];
+const taskPriorities = ["Low", "Medium", "High", "Critical"];
 
-export async function GET(
-  _request: Request,
-  context: RouteContext,
-) {
+export async function GET(_request: Request, context: RouteContext) {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
 
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { projectId } = await context.params;
@@ -50,10 +33,7 @@ export async function GET(
     });
 
     if (!project) {
-      return NextResponse.json(
-        { error: "Project not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
     const tasks = await prisma.projectTask.findMany({
@@ -72,20 +52,14 @@ export async function GET(
   }
 }
 
-export async function POST(
-  request: Request,
-  context: RouteContext,
-) {
+export async function POST(request: Request, context: RouteContext) {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
 
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { projectId } = await context.params;
@@ -98,10 +72,7 @@ export async function POST(
     });
 
     if (!project) {
-      return NextResponse.json(
-        { error: "Project not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
     const body: unknown = await request.json();
@@ -125,11 +96,7 @@ export async function POST(
       "position",
     ];
 
-    if (
-      Object.keys(data).some(
-        (key) => !allowedFields.includes(key),
-      )
-    ) {
+    if (Object.keys(data).some((key) => !allowedFields.includes(key))) {
       return NextResponse.json(
         { error: "Invalid task fields" },
         { status: 400 },
@@ -150,8 +117,7 @@ export async function POST(
     if (
       data.description !== undefined &&
       data.description !== null &&
-      (typeof data.description !== "string" ||
-        data.description.length > 2000)
+      (typeof data.description !== "string" || data.description.length > 2000)
     ) {
       return NextResponse.json(
         { error: "Invalid description" },
@@ -159,26 +125,18 @@ export async function POST(
       );
     }
 
-    const status =
-      data.status === undefined ? "Todo" : data.status;
+    const status = data.status === undefined ? "Todo" : data.status;
 
-    if (
-      typeof status !== "string" ||
-      !taskStatuses.includes(status)
-    ) {
+    if (typeof status !== "string" || !taskStatuses.includes(status)) {
       return NextResponse.json(
         { error: "Invalid task status" },
         { status: 400 },
       );
     }
 
-    const priority =
-      data.priority === undefined ? "Medium" : data.priority;
+    const priority = data.priority === undefined ? "Medium" : data.priority;
 
-    if (
-      typeof priority !== "string" ||
-      !taskPriorities.includes(priority)
-    ) {
+    if (typeof priority !== "string" || !taskPriorities.includes(priority)) {
       return NextResponse.json(
         { error: "Invalid task priority" },
         { status: 400 },
@@ -192,10 +150,7 @@ export async function POST(
       (typeof data.dueDate !== "string" ||
         Number.isNaN(Date.parse(data.dueDate)))
     ) {
-      return NextResponse.json(
-        { error: "Invalid due date" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Invalid due date" }, { status: 400 });
     }
 
     if (
@@ -223,9 +178,7 @@ export async function POST(
     }
 
     const milestoneId =
-      typeof data.milestoneId === "string"
-        ? data.milestoneId
-        : null;
+      typeof data.milestoneId === "string" ? data.milestoneId : null;
 
     if (milestoneId) {
       const milestone = await prisma.projectMilestone.findFirst({
@@ -257,16 +210,15 @@ export async function POST(
             ? new Date(data.dueDate)
             : null,
         completedAt: status === "Done" ? new Date() : null,
-        position:
-          typeof data.position === "number"
-            ? data.position
-            : 0,
+        position: typeof data.position === "number" ? data.position : 0,
         projectId,
         milestoneId,
       },
     });
 
-    return NextResponse.json({ task }, { status: 201 });
+    const progress = await updateProjectProgress(projectId);
+
+    return NextResponse.json({ task, progress }, { status: 201 });
   } catch (error) {
     console.error("Tasks POST error:", error);
 

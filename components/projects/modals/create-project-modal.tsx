@@ -5,7 +5,7 @@ import { useState } from "react";
 import type {
   ProjectInput,
   ProjectCategory,
-} from "@/features/projects/types/project.types";
+} from "@/types/project.types";
 
 import {
   projectCategories,
@@ -341,31 +341,7 @@ export function CreateProjectModal({
               </div>
             </div>
 
-            <div>
-              <div className="mb-3 flex items-center justify-between">
-                <label className="text-sm font-medium text-slate-300">
-                  Initial progress
-                </label>
-                <span className="text-sm font-semibold text-purple-300">
-                  {form.progress}%
-                </span>
-              </div>
-
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={5}
-                value={form.progress}
-                onChange={(event) =>
-                  setForm({
-                    ...form,
-                    progress: Number(event.target.value),
-                  })
-                }
-                className="w-full accent-purple-500"
-              />
-            </div>
+            
           </section>
 
           <div className="border-t border-white/[0.06]" />

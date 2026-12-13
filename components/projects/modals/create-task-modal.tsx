@@ -5,13 +5,13 @@ import type {
   TaskInput,
   TaskStatus,
   TaskPriority,
-} from "@/features/projects/types/task.types";
+} from "@/types/task.types";
 import {
   taskStatuses,
   taskPriorities,
 } from "@/features/projects/constants/task.constants";
 
-import type { Milestone } from "@/features/projects/types/milestone.types";
+import type { Milestone } from "@/types/milestone.types";
 
 type CreateTaskModalProps = {
   milestones: Milestone[];

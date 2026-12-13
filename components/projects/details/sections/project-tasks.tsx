@@ -1,19 +1,21 @@
-import type { Task } from "@/features/projects/types/task.types";
+import type { Task } from "@/types/task.types";
 import {
   taskPriorityStyles,
   taskStatusStyles,
 } from "@/features/projects/constants/task.constants";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CreateTaskModal } from "@/components/projects/modals/create-task-modal";
-import type { TaskInput } from "@/features/projects/types/task.types";
+import type { TaskInput } from "@/types/task.types";
 import { EditTaskModal } from "@/components/projects/modals/edit-task-modal";
 import { DeleteTaskModal } from "@/components/projects/modals/delete-task-modal";
-import type { Milestone } from "@/features/projects/types/milestone.types";
+import type { Milestone } from "@/types/milestone.types";
 
 import { CalendarDays } from "lucide-react";
 
 type ProjectTasksProps = {
   tasks: Task[];
+  selectedTaskId?: string | null;
+  onTaskSelectionHandled?: () => void;
   milestones: Milestone[];
   onCreateTask: (data: Omit<TaskInput, "projectId">) => Promise<void>;
   onUpdateTask: (
@@ -25,6 +27,8 @@ type ProjectTasksProps = {
 
 export function ProjectTasks({
   tasks,
+  selectedTaskId,
+  onTaskSelectionHandled,
   milestones,
   onCreateTask,
   onUpdateTask,
@@ -33,6 +37,17 @@ export function ProjectTasks({
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+
+  useEffect(() => {
+    if (!selectedTaskId) return;
+
+    const task = tasks.find((item) => item.id === selectedTaskId);
+
+    if (task) {
+      setSelectedTask(task);
+      onTaskSelectionHandled?.();
+    }
+  }, [selectedTaskId, tasks, onTaskSelectionHandled]);
 
   const todoTasks = tasks.filter((task) => task.status === "Todo").length;
 

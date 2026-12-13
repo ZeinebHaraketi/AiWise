@@ -1,7 +1,4 @@
-import type {
-  Project,
-  ProjectInput,
-} from "@/features/projects/types/project.types";
+import type { Project, ProjectInput } from "@/types/project.types";
 
 type ProjectResponse = {
   project?: Project;
@@ -53,7 +50,7 @@ export const projectService = {
 
   async updateProject(
     id: string,
-    input: Partial<ProjectInput>,
+    input: Omit<Partial<ProjectInput>, "progress">,
   ): Promise<Project> {
     const data = await request<ProjectResponse>(`/api/projects/${id}`, {
       method: "PATCH",

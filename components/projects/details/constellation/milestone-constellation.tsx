@@ -1,6 +1,7 @@
 "use client";
 
-import type { Milestone } from "@/features/projects/types/milestone.types";
+import { Milestone } from "@/types/milestone.types";
+
 
 type MilestoneConstellationProps = {
   milestones: Milestone[];

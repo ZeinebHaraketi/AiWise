@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { MilestoneInput } from "@/features/projects/types/milestone.types";
+import type { MilestoneInput } from "@/types/milestone.types";
 import { milestoneStatuses } from "@/features/projects/constants/milestone.constants";
 
 type CreateMilestoneModalProps = {

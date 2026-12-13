@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Task } from "@/features/projects/types/task.types";
+import type { Task } from "@/types/task.types";
 
 type DeleteTaskModalProps = {
   task: Task;

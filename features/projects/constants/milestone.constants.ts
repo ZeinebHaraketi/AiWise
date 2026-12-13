@@ -1,5 +1,5 @@
 
-import type { MilestoneStatus } from "@/features/projects/types/milestone.types";
+import type { MilestoneStatus } from "@/types/milestone.types";
 
 export const milestoneStatuses: MilestoneStatus[] = [
   "Pending",

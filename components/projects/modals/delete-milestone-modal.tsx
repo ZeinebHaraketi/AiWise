@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Milestone } from "@/features/projects/types/milestone.types";
+import type { Milestone } from "@/types/milestone.types";
 
 type DeleteMilestoneModalProps = {
   milestone: Milestone;

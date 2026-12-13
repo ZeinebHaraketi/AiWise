@@ -11,16 +11,14 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-import type {
-  Project,
-  ProjectInput,
-} from "@/features/projects/types/project.types";
+import type { Project, ProjectInput } from "@/types/project.types";
 
 import { ProjectCard } from "@/components/projects/cards/project-card";
 
 import { projectService } from "@/features/projects/services/project.service";
 import { CreateProjectModal } from "@/components/projects/modals/create-project-modal";
 import { EditProjectModal } from "@/components/projects/modals/edit-project-modal";
+import { DeleteProjectModal } from "@/components/projects/modals/delete-project-modal";
 
 export function ProjectsWorkspace() {
   const router = useRouter();
@@ -29,9 +27,13 @@ export function ProjectsWorkspace() {
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
   const [menuProject, setMenuProject] = useState<string | null>(null);
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
   const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [deletingProject, setDeletingProject] = useState<Project | null>(null);
+
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   useEffect(() => {
@@ -272,7 +274,10 @@ export function ProjectsWorkspace() {
                   setEditingProject(project);
                   setMenuProject(null);
                 }}
-                onDelete={() => deleteProject(project.id)}
+                onDelete={() => {
+                  setDeletingProject(project);
+                  setMenuProject(null);
+                }}
                 onOpen={() => router.push(`/projects/${project.id}`)}
               />
             ))}
@@ -301,6 +306,14 @@ export function ProjectsWorkspace() {
         onClose={() => setEditingProject(null)}
         onSubmit={updateProject}
       />
+
+      {deletingProject && (
+        <DeleteProjectModal
+          projectName={deletingProject.name}
+          onClose={() => setDeletingProject(null)}
+          onConfirm={() => deleteProject(deletingProject.id)}
+        />
+      )}
     </div>
   );
 }

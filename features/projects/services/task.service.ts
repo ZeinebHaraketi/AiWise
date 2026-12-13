@@ -1,20 +1,14 @@
-
-import type {
-  Task,
-  TaskInput,
-} from "@/features/projects/types/task.types";
+import type { Task, TaskInput } from "@/types/task.types";
 
 type TaskResponse = {
   task?: Task;
   tasks?: Task[];
+  progress?: number;
   message?: string;
   error?: string;
 };
 
-async function request<T>(
-  url: string,
-  options?: RequestInit,
-): Promise<T> {
+async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, options);
   const data: TaskResponse = await response.json();
 
@@ -37,7 +31,7 @@ export const taskService = {
   async createTask(
     projectId: string,
     input: Omit<TaskInput, "projectId">,
-  ): Promise<Task> {
+  ): Promise<{ task: Task; progress: number }> {
     const data = await request<TaskResponse>(
       `/api/projects/${projectId}/tasks`,
       {
@@ -51,14 +45,21 @@ export const taskService = {
       throw new Error("Task creation failed.");
     }
 
-    return data.task;
+    if (typeof data.progress !== "number") {
+      throw new Error("Task progress was not returned.");
+    }
+
+    return {
+      task: data.task,
+      progress: data.progress,
+    };
   },
 
   async updateTask(
     projectId: string,
     taskId: string,
     input: Partial<Omit<TaskInput, "projectId">>,
-  ): Promise<Task> {
+  ): Promise<{ task: Task; progress: number }> {
     const data = await request<TaskResponse>(
       `/api/projects/${projectId}/tasks/${taskId}`,
       {
@@ -72,18 +73,28 @@ export const taskService = {
       throw new Error("Task update failed.");
     }
 
-    return data.task;
+    if (typeof data.progress !== "number") {
+      throw new Error("Task progress was not returned.");
+    }
+
+    return {
+      task: data.task,
+      progress: data.progress,
+    };
   },
 
-  async deleteTask(
-    projectId: string,
-    taskId: string,
-  ): Promise<void> {
-    await request<TaskResponse>(
+  async deleteTask(projectId: string, taskId: string): Promise<number> {
+    const data = await request<TaskResponse>(
       `/api/projects/${projectId}/tasks/${taskId}`,
       {
         method: "DELETE",
       },
     );
+
+    if (typeof data.progress !== "number") {
+      throw new Error("Task progress was not returned.");
+    }
+
+    return data.progress;
   },
 };

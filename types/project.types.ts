@@ -54,5 +54,5 @@ export type ProjectInput = {
   techStack: string[];
   githubUrl: string;
   demoUrl: string;
-  progress: number;
+  progress?: number;
 };

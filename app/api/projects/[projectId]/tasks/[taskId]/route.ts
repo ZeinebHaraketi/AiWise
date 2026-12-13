@@ -1,9 +1,9 @@
-
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { updateProjectProgress } from "@/features/projects/utils/project-progress.utils";
 
 type RouteContext = {
   params: Promise<{
@@ -12,35 +12,18 @@ type RouteContext = {
   }>;
 };
 
-const taskStatuses = [
-  "Todo",
-  "In Progress",
-  "In Review",
-  "Done",
-  "Cancelled",
-];
+const taskStatuses = ["Todo", "In Progress", "In Review", "Done", "Cancelled"];
 
-const taskPriorities = [
-  "Low",
-  "Medium",
-  "High",
-  "Critical",
-];
+const taskPriorities = ["Low", "Medium", "High", "Critical"];
 
-export async function PATCH(
-  request: Request,
-  context: RouteContext,
-) {
+export async function PATCH(request: Request, context: RouteContext) {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
 
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { projectId, taskId } = await context.params;
@@ -56,10 +39,7 @@ export async function PATCH(
     });
 
     if (!existingTask) {
-      return NextResponse.json(
-        { error: "Task not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Task not found" }, { status: 404 });
     }
 
     const body: unknown = await request.json();
@@ -85,9 +65,7 @@ export async function PATCH(
 
     if (
       Object.keys(data).length === 0 ||
-      Object.keys(data).some(
-        (key) => !allowedFields.includes(key),
-      )
+      Object.keys(data).some((key) => !allowedFields.includes(key))
     ) {
       return NextResponse.json(
         { error: "Invalid or empty task update" },
@@ -124,8 +102,7 @@ export async function PATCH(
     if ("description" in data) {
       if (
         data.description !== null &&
-        (typeof data.description !== "string" ||
-          data.description.length > 2000)
+        (typeof data.description !== "string" || data.description.length > 2000)
       ) {
         return NextResponse.json(
           { error: "Invalid description" },
@@ -208,18 +185,15 @@ export async function PATCH(
       }
 
       const milestoneId =
-        typeof data.milestoneId === "string"
-          ? data.milestoneId
-          : null;
+        typeof data.milestoneId === "string" ? data.milestoneId : null;
 
       if (milestoneId) {
-        const milestone =
-          await prisma.projectMilestone.findFirst({
-            where: {
-              id: milestoneId,
-              projectId,
-            },
-          });
+        const milestone = await prisma.projectMilestone.findFirst({
+          where: {
+            id: milestoneId,
+            projectId,
+          },
+        });
 
         if (!milestone) {
           return NextResponse.json(
@@ -252,7 +226,9 @@ export async function PATCH(
       data: updateData,
     });
 
-    return NextResponse.json({ task });
+    const progress = await updateProjectProgress(projectId);
+
+    return NextResponse.json({ task, progress });
   } catch (error) {
     console.error("Tasks PATCH error:", error);
 
@@ -263,20 +239,14 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  _request: Request,
-  context: RouteContext,
-) {
+export async function DELETE(_request: Request, context: RouteContext) {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
 
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { projectId, taskId } = await context.params;
@@ -292,18 +262,18 @@ export async function DELETE(
     });
 
     if (!existingTask) {
-      return NextResponse.json(
-        { error: "Task not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Task not found" }, { status: 404 });
     }
 
     await prisma.projectTask.delete({
       where: { id: taskId },
     });
 
+    const progress = await updateProjectProgress(projectId);
+
     return NextResponse.json({
       message: "Task deleted successfully",
+      progress,
     });
   } catch (error) {
     console.error("Tasks DELETE error:", error);

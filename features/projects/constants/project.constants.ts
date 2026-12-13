@@ -3,7 +3,7 @@ import type {
   ProjectCategory,
   ProjectPriority,
   ProjectStatus,
-} from "@/features/projects/types/project.types";
+} from "@/types/project.types";
 
 export const projectStatuses: ProjectStatus[] = [
   "Draft",

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type {
   Milestone,
   MilestoneInput,
-} from "@/features/projects/types/milestone.types";
+} from "@/types/milestone.types";
 import { milestoneStatuses } from "@/features/projects/constants/milestone.constants";
 
 type EditMilestoneModalProps = {

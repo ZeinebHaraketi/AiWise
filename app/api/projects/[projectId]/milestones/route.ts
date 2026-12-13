@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { updateProjectProgress } from "@/features/projects/utils/project-progress.utils";
 
 type RouteContext = {
   params: Promise<{ projectId: string }>;
@@ -207,8 +208,10 @@ export async function POST(
       },
     });
 
+    const progress = await updateProjectProgress(projectId);
+
     return NextResponse.json(
-      { milestone },
+      { milestone, progress },
       { status: 201 },
     );
   } catch (error) {

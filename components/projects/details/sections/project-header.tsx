@@ -1,6 +1,6 @@
 import { ArrowLeft, Pencil, CalendarDays } from "lucide-react";
 import { statusStyles, priorityStyles } from "@/features/projects/constants/project.constants";
-import type { Project } from "@/features/projects/types/project.types";
+import { Project } from "@/types/project.types";
 
 type ProjectHeaderProps = {
   project: Project;

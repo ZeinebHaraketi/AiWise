@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { updateProjectProgress } from "@/features/projects/utils/project-progress.utils";
 
 type RouteContext = {
   params: Promise<{
@@ -162,7 +163,9 @@ export async function PATCH(request: Request, context: RouteContext) {
       data: updateData,
     });
 
-    return NextResponse.json({ milestone });
+    const progress = await updateProjectProgress(projectId);
+
+    return NextResponse.json({ milestone, progress });
   } catch (error) {
     console.error("Milestones PATCH error:", error);
 
@@ -195,6 +198,8 @@ export async function DELETE(_request: Request, context: RouteContext) {
       },
     });
 
+
+
     if (!existingMilestone) {
       return NextResponse.json(
         { error: "Milestone not found" },
@@ -206,8 +211,11 @@ export async function DELETE(_request: Request, context: RouteContext) {
       where: { id: milestoneId },
     });
 
+    const progress = await updateProjectProgress(projectId);
+
     return NextResponse.json({
       message: "Milestone deleted successfully",
+      progress,
     });
   } catch (error) {
     console.error("Milestones DELETE error:", error);

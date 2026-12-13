@@ -6,12 +6,12 @@ import type {
   TaskInput,
   TaskStatus,
   TaskPriority,
-} from "@/features/projects/types/task.types";
+} from "@/types/task.types";
 import {
   taskStatuses,
   taskPriorities,
 } from "@/features/projects/constants/task.constants";
-import type { Milestone } from "@/features/projects/types/milestone.types";
+import type { Milestone } from "@/types/milestone.types";
 
 type EditTaskModalProps = {
   task: Task;
@@ -72,14 +72,14 @@ export function EditTaskModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#111827] p-6 shadow-2xl">
+      <div className="w-full max-w-lg max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border border-white/10 bg-[#111827] p-6 shadow-2xl">
+        {" "}
         <div className="mb-6">
           <h2 className="text-xl font-semibold text-white">Edit Task</h2>
           <p className="mt-1 text-sm text-slate-400">
             Update your task details.
           </p>
         </div>
-
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-300">
