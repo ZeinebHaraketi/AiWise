@@ -1,11 +1,7 @@
-
 "use client";
 
 import { useState } from "react";
-import type {
-  ProjectInput,
-  ProjectCategory,
-} from "@/types/project.types";
+import type { ProjectInput, ProjectCategory } from "@/types/project.types";
 
 import {
   projectCategories,
@@ -26,7 +22,6 @@ const initialForm: ProjectInput = {
   category: "General",
   status: "Draft",
   priority: "Medium",
-  progress: 0,
   startDate: "",
   dueDate: "",
   tags: [],
@@ -38,8 +33,7 @@ const initialForm: ProjectInput = {
 const inputStyles =
   "w-full rounded-xl border border-white/10 bg-[#080B16] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/10";
 
-const labelStyles =
-  "mb-2 block text-sm font-medium text-slate-300";
+const labelStyles = "mb-2 block text-sm font-medium text-slate-300";
 
 export function CreateProjectModal({
   isOpen,
@@ -61,9 +55,9 @@ export function CreateProjectModal({
       const existing = current[field];
 
       if (
-        existing.some(
-          (entry) => entry.toLowerCase() === item.toLowerCase(),
-        )
+        existing.length >= 30 ||
+        item.length > 50 ||
+        existing.some((entry) => entry.toLowerCase() === item.toLowerCase())
       ) {
         return current;
       }
@@ -107,11 +101,7 @@ export function CreateProjectModal({
       return;
     }
 
-    if (
-      form.startDate &&
-      form.dueDate &&
-      form.dueDate < form.startDate
-    ) {
+    if (form.startDate && form.dueDate && form.dueDate < form.startDate) {
       setError("Due date cannot be earlier than the start date.");
       return;
     }
@@ -181,10 +171,7 @@ export function CreateProjectModal({
           </button>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-7 overflow-y-auto p-6"
-        >
+        <form onSubmit={handleSubmit} className="space-y-7 overflow-y-auto p-6">
           {/* Basic Information */}
           <section className="space-y-4">
             <div>
@@ -340,8 +327,6 @@ export function CreateProjectModal({
                 />
               </div>
             </div>
-
-            
           </section>
 
           <div className="border-t border-white/[0.06]" />
@@ -370,6 +355,7 @@ export function CreateProjectModal({
                     }
                   }}
                   placeholder="e.g. Next.js, Python, PostgreSQL"
+                  maxLength={50}
                   className={inputStyles}
                 />
                 <button
@@ -414,6 +400,7 @@ export function CreateProjectModal({
                     }
                   }}
                   placeholder="e.g. AI, Research, Portfolio"
+                  maxLength={50}
                   className={inputStyles}
                 />
                 <button

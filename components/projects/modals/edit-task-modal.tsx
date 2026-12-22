@@ -90,6 +90,7 @@ export function EditTaskModal({
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Enter task title"
+              maxLength={150}
               className="w-full rounded-xl border border-white/10 bg-[#080b16] px-4 py-3 text-sm text-white outline-none transition focus:border-purple-500"
             />
           </div>
@@ -102,6 +103,7 @@ export function EditTaskModal({
               onChange={(event) => setDescription(event.target.value)}
               placeholder="Describe this task..."
               rows={3}
+              maxLength={2000}
               className="w-full resize-none rounded-xl border border-white/10 bg-[#080b16] px-4 py-3 text-sm text-white outline-none transition focus:border-purple-500"
             />
           </div>

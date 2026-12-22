@@ -13,6 +13,32 @@ const taskStatuses = ["Todo", "In Progress", "In Review", "Done", "Cancelled"];
 
 const taskPriorities = ["Low", "Medium", "High", "Critical"];
 
+function isValidDate(value: unknown) {
+  if (value === undefined || value === null || value === "") {
+    return true;
+  }
+
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  if (!match) {
+    return false;
+  }
+
+  const [, year, month, day] = match;
+
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+
+  return (
+    date.getUTCFullYear() === Number(year) &&
+    date.getUTCMonth() === Number(month) - 1 &&
+    date.getUTCDate() === Number(day)
+  );
+}
+
 export async function GET(_request: Request, context: RouteContext) {
   try {
     const session = await auth.api.getSession({
@@ -143,13 +169,7 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    if (
-      data.dueDate !== undefined &&
-      data.dueDate !== null &&
-      data.dueDate !== "" &&
-      (typeof data.dueDate !== "string" ||
-        Number.isNaN(Date.parse(data.dueDate)))
-    ) {
+    if (!isValidDate(data.dueDate)) {
       return NextResponse.json({ error: "Invalid due date" }, { status: 400 });
     }
 

@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 
@@ -14,17 +13,9 @@ const projectStatuses = [
   "Archived",
 ];
 
-const projectPriorities = [
-  "Low",
-  "Medium",
-  "High",
-  "Critical",
-];
+const projectPriorities = ["Low", "Medium", "High", "Critical"];
 
-function isValidOptionalString(
-  value: unknown,
-  maxLength: number,
-) {
+function isValidOptionalString(value: unknown, maxLength: number) {
   return (
     value === undefined ||
     value === null ||
@@ -37,9 +28,24 @@ function isValidDate(value: unknown) {
     return true;
   }
 
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  if (!match) {
+    return false;
+  }
+
+  const [, year, month, day] = match;
+
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+
   return (
-    typeof value === "string" &&
-    !Number.isNaN(Date.parse(value))
+    date.getUTCFullYear() === Number(year) &&
+    date.getUTCMonth() === Number(month) - 1 &&
+    date.getUTCDate() === Number(day)
   );
 }
 
@@ -81,10 +87,7 @@ export async function GET() {
     });
 
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const projects = await prisma.project.findMany({
@@ -114,10 +117,7 @@ export async function POST(request: Request) {
     });
 
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body: unknown = await request.json();
@@ -138,7 +138,6 @@ export async function POST(request: Request) {
       "category",
       "status",
       "priority",
-      "progress",
       "startDate",
       "dueDate",
       "tags",
@@ -185,10 +184,7 @@ export async function POST(request: Request) {
         data.category.trim().length === 0 ||
         data.category.length > 50)
     ) {
-      return NextResponse.json(
-        { error: "Invalid category" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Invalid category" }, { status: 400 });
     }
 
     if (
@@ -213,23 +209,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      data.progress !== undefined &&
-      (typeof data.progress !== "number" ||
-        !Number.isInteger(data.progress) ||
-        data.progress < 0 ||
-        data.progress > 100)
-    ) {
-      return NextResponse.json(
-        { error: "Progress must be an integer between 0 and 100" },
-        { status: 400 },
-      );
-    }
-
-    if (
-      !isValidDate(data.startDate) ||
-      !isValidDate(data.dueDate)
-    ) {
+    if (!isValidDate(data.startDate) || !isValidDate(data.dueDate)) {
       return NextResponse.json(
         { error: "Invalid project date" },
         { status: 400 },
@@ -247,20 +227,14 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      !isValidStringArray(data.tags) ||
-      !isValidStringArray(data.techStack)
-    ) {
+    if (!isValidStringArray(data.tags) || !isValidStringArray(data.techStack)) {
       return NextResponse.json(
         { error: "Invalid tags or tech stack" },
         { status: 400 },
       );
     }
 
-    if (
-      !isValidUrl(data.githubUrl) ||
-      !isValidUrl(data.demoUrl)
-    ) {
+    if (!isValidUrl(data.githubUrl) || !isValidUrl(data.demoUrl)) {
       return NextResponse.json(
         { error: "Invalid project URL" },
         { status: 400 },
@@ -271,29 +245,12 @@ export async function POST(request: Request) {
       data: {
         name: data.name.trim(),
         description:
-          typeof data.description === "string"
-            ? data.description.trim()
-            : null,
-        goal:
-          typeof data.goal === "string"
-            ? data.goal.trim()
-            : null,
+          typeof data.description === "string" ? data.description.trim() : null,
+        goal: typeof data.goal === "string" ? data.goal.trim() : null,
         category:
-          typeof data.category === "string"
-            ? data.category.trim()
-            : "General",
-        status:
-          typeof data.status === "string"
-            ? data.status
-            : "Draft",
-        priority:
-          typeof data.priority === "string"
-            ? data.priority
-            : "Medium",
-        progress:
-          typeof data.progress === "number"
-            ? data.progress
-            : 0,
+          typeof data.category === "string" ? data.category.trim() : "General",
+        status: typeof data.status === "string" ? data.status : "Draft",
+        priority: typeof data.priority === "string" ? data.priority : "Medium",
         startDate:
           typeof data.startDate === "string" && data.startDate
             ? new Date(data.startDate)

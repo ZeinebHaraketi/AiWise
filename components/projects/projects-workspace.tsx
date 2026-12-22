@@ -302,6 +302,7 @@ export function ProjectsWorkspace() {
       />
 
       <EditProjectModal
+        key={editingProject?.id ?? "no-project"}
         project={editingProject}
         onClose={() => setEditingProject(null)}
         onSubmit={updateProject}

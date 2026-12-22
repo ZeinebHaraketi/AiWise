@@ -3,7 +3,7 @@ import {
   taskPriorityStyles,
   taskStatusStyles,
 } from "@/features/projects/constants/task.constants";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CreateTaskModal } from "@/components/projects/modals/create-task-modal";
 import type { TaskInput } from "@/types/task.types";
 import { EditTaskModal } from "@/components/projects/modals/edit-task-modal";
@@ -35,19 +35,11 @@ export function ProjectTasks({
   onDeleteTask,
 }: ProjectTasksProps) {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
 
-  useEffect(() => {
-    if (!selectedTaskId) return;
-
-    const task = tasks.find((item) => item.id === selectedTaskId);
-
-    if (task) {
-      setSelectedTask(task);
-      onTaskSelectionHandled?.();
-    }
-  }, [selectedTaskId, tasks, onTaskSelectionHandled]);
+  const selectedTask =
+    tasks.find((task) => task.id === (editingTaskId ?? selectedTaskId)) ?? null;
 
   const todoTasks = tasks.filter((task) => task.status === "Todo").length;
 
@@ -159,7 +151,7 @@ export function ProjectTasks({
 
                     <button
                       type="button"
-                      onClick={() => setSelectedTask(task)}
+                      onClick={() => setEditingTaskId(task.id)}
                       className="rounded-lg border border-white/10 px-3 py-1 text-xs font-medium text-slate-300 transition hover:border-purple-500/40 hover:text-purple-300"
                     >
                       Edit
@@ -192,7 +184,10 @@ export function ProjectTasks({
         <EditTaskModal
           task={selectedTask}
           milestones={milestones}
-          onClose={() => setSelectedTask(null)}
+          onClose={() => {
+            setEditingTaskId(null);
+            onTaskSelectionHandled?.();
+          }}
           onSubmit={onUpdateTask}
         />
       )}

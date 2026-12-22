@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CalendarDays, Plus, Pencil, Trash2, Flag } from "lucide-react";
 
 import type { Milestone, MilestoneInput } from "@/types/milestone.types";
@@ -36,7 +36,7 @@ export function ProjectMilestones({
   onDeleteMilestone,
 }: ProjectMilestonesProps) {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [selectedMilestone, setSelectedMilestone] = useState<Milestone | null>(
+  const [editingMilestoneId, setEditingMilestoneId] = useState<string | null>(
     null,
   );
   const [milestoneToDelete, setMilestoneToDelete] = useState<Milestone | null>(
@@ -51,18 +51,11 @@ export function ProjectMilestones({
     "constellation",
   );
 
-  useEffect(() => {
-    if (!timelineMilestoneId) return;
-
-    const milestone = milestones.find(
-      (item) => item.id === timelineMilestoneId,
-    );
-
-    if (milestone) {
-      setSelectedMilestone(milestone);
-      onMilestoneSelectionHandled?.();
-    }
-  }, [timelineMilestoneId, milestones, onMilestoneSelectionHandled]);
+  const selectedMilestone =
+    milestones.find(
+      (milestone) =>
+        milestone.id === (editingMilestoneId ?? timelineMilestoneId),
+    ) ?? null;
 
   const activeMilestone = milestones.find(
     (milestone) => milestone.id === selectedMilestoneId,
@@ -178,7 +171,7 @@ export function ProjectMilestones({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setSelectedMilestone(milestone)}
+                  onClick={() => setEditingMilestoneId(milestone.id)}
                   className="rounded-lg border border-slate-700 p-2 text-slate-400 transition hover:border-purple-500 hover:text-purple-400"
                   title="Edit milestone"
                 >
@@ -252,7 +245,7 @@ export function ProjectMilestones({
 
             <button
               type="button"
-              onClick={() => setSelectedMilestone(activeMilestone)}
+              onClick={() => setEditingMilestoneId(activeMilestone.id)}
               className="rounded-lg border border-slate-700 p-2 text-slate-400 transition hover:border-purple-500 hover:text-purple-400"
               title="Edit milestone"
             >
@@ -284,7 +277,10 @@ export function ProjectMilestones({
       {selectedMilestone && (
         <EditMilestoneModal
           milestone={selectedMilestone}
-          onClose={() => setSelectedMilestone(null)}
+          onClose={() => {
+            setEditingMilestoneId(null);
+            onMilestoneSelectionHandled?.();
+          }}
           onSubmit={onUpdateMilestone}
         />
       )}

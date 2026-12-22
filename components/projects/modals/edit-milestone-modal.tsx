@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type {
-  Milestone,
-  MilestoneInput,
-} from "@/types/milestone.types";
+import type { Milestone, MilestoneInput } from "@/types/milestone.types";
 import { milestoneStatuses } from "@/features/projects/constants/milestone.constants";
 
 type EditMilestoneModalProps = {
@@ -40,7 +37,7 @@ export function EditMilestoneModal({
           <div className="mb-6">
             <h2 className="text-xl font-semibold text-white">Edit Milestone</h2>
             <p className="mt-1 text-sm text-slate-400">
-              Update this milestone's information.
+              Update this milestone&apos;s information.{" "}
             </p>
           </div>
 
@@ -97,7 +94,7 @@ export function EditMilestoneModal({
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
                 rows={3}
-                maxLength={500}
+                maxLength={1000}
                 placeholder="Describe what should be achieved..."
                 className="w-full resize-none rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-purple-500"
               />

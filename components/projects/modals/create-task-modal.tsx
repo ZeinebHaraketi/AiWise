@@ -1,11 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type {
-  TaskInput,
-  TaskStatus,
-  TaskPriority,
-} from "@/types/task.types";
+import type { TaskInput, TaskStatus, TaskPriority } from "@/types/task.types";
 import {
   taskStatuses,
   taskPriorities,
@@ -100,6 +96,7 @@ export function CreateTaskModal({
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="e.g. Implement authentication"
+              maxLength={150}
               required
               className="w-full rounded-xl border border-white/10 bg-[#080b16] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-slate-500 focus:border-purple-500"
             />
@@ -114,6 +111,7 @@ export function CreateTaskModal({
               onChange={(event) => setDescription(event.target.value)}
               placeholder="Describe what needs to be done..."
               rows={3}
+              maxLength={2000}
               className="w-full resize-none rounded-xl border border-white/10 bg-[#080b16] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-slate-500 focus:border-purple-500"
             />
           </div>

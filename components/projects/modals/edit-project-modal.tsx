@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import type {
   Project,
   ProjectCategory,
@@ -23,8 +22,7 @@ type EditProjectModalProps = {
 const inputStyles =
   "w-full rounded-xl border border-white/10 bg-[#080B16] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-purple-500/60 focus:ring-2 focus:ring-purple-500/10";
 
-const labelStyles =
-  "mb-2 block text-sm font-medium text-slate-300";
+const labelStyles = "mb-2 block text-sm font-medium text-slate-300";
 
 export function EditProjectModal({
   project,
@@ -38,7 +36,6 @@ export function EditProjectModal({
     category: "General",
     status: "Draft",
     priority: "Medium",
-    progress: 0,
     startDate: "",
     dueDate: "",
     tags: [],
@@ -53,38 +50,30 @@ export function EditProjectModal({
   const [error, setError] = useState<string | null>(null);
 
   // Load the selected project's existing information.
-  useEffect(() => {
-    if (!project) return;
+  // useEffect(() => {
+  //   if (!project) return;
 
-    setForm({
-      name: project.name,
-      description: project.description ?? "",
-      goal: project.goal ?? "",
-      category: project.category as ProjectCategory,
-      status: project.status,
-      priority: project.priority,
-      progress: project.progress,
-      startDate: project.startDate
-        ? project.startDate.slice(0, 10)
-        : "",
-      dueDate: project.dueDate
-        ? project.dueDate.slice(0, 10)
-        : "",
-      tags: project.tags ?? [],
-      techStack: project.techStack ?? [],
-      githubUrl: project.githubUrl ?? "",
-      demoUrl: project.demoUrl ?? "",
-    });
+  //   const [form, setForm] = useState<ProjectInput>(() => ({
+  //     name: project?.name ?? "",
+  //     description: project?.description ?? "",
+  //     goal: project?.goal ?? "",
+  //     category: (project?.category as ProjectCategory) ?? "General",
+  //     status: project?.status ?? "Draft",
+  //     priority: project?.priority ?? "Medium",
+  //     startDate: project?.startDate?.slice(0, 10) ?? "",
+  //     dueDate: project?.dueDate?.slice(0, 10) ?? "",
+  //     tags: project?.tags ?? [],
+  //     techStack: project?.techStack ?? [],
+  //     githubUrl: project?.githubUrl ?? "",
+  //     demoUrl: project?.demoUrl ?? "",
+  //   }));
 
-    setTagInput("");
-    setTechInput("");
-    setError(null);
-  }, [project]);
+  //   setTagInput("");
+  //   setTechInput("");
+  //   setError(null);
+  // }, [project]);
 
-  function addListItem(
-    field: "tags" | "techStack",
-    value: string,
-  ) {
+  function addListItem(field: "tags" | "techStack", value: string) {
     const item = value.trim();
 
     if (!item) return;
@@ -95,9 +84,7 @@ export function EditProjectModal({
       if (
         existing.length >= 30 ||
         item.length > 50 ||
-        existing.some(
-          (entry) => entry.toLowerCase() === item.toLowerCase(),
-        )
+        existing.some((entry) => entry.toLowerCase() === item.toLowerCase())
       ) {
         return current;
       }
@@ -115,10 +102,7 @@ export function EditProjectModal({
     }
   }
 
-  function removeListItem(
-    field: "tags" | "techStack",
-    item: string,
-  ) {
+  function removeListItem(field: "tags" | "techStack", item: string) {
     setForm((current) => ({
       ...current,
       [field]: current[field].filter((entry) => entry !== item),
@@ -130,18 +114,13 @@ export function EditProjectModal({
 
     try {
       const url = new URL(value);
-      return (
-        url.protocol === "https:" ||
-        url.protocol === "http:"
-      );
+      return url.protocol === "https:" || url.protocol === "http:";
     } catch {
       return false;
     }
   }
 
-  async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>,
-  ) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!form.name.trim()) {
@@ -149,11 +128,7 @@ export function EditProjectModal({
       return;
     }
 
-    if (
-      form.startDate &&
-      form.dueDate &&
-      form.dueDate < form.startDate
-    ) {
+    if (form.startDate && form.dueDate && form.dueDate < form.startDate) {
       setError("Due date cannot be earlier than the start date.");
       return;
     }
@@ -186,9 +161,7 @@ export function EditProjectModal({
       onClose();
     } catch (error) {
       setError(
-        error instanceof Error
-          ? error.message
-          : "Unable to update project.",
+        error instanceof Error ? error.message : "Unable to update project.",
       );
     } finally {
       setIsSaving(false);
@@ -200,15 +173,12 @@ export function EditProjectModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
       <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111827] shadow-2xl shadow-black/40">
-
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/[0.06] px-6 py-5">
           <div>
-            <h2 className="text-xl font-semibold text-white">
-              Edit project
-            </h2>
+            <h2 className="text-xl font-semibold text-white">Edit project</h2>
             <p className="mt-1 text-sm text-slate-400">
-              Update your project details and progress.
+              Update your project details.
             </p>
           </div>
 
@@ -223,10 +193,7 @@ export function EditProjectModal({
           </button>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-7 overflow-y-auto p-6"
-        >
+        <form onSubmit={handleSubmit} className="space-y-7 overflow-y-auto p-6">
           {/* Basic Information */}
           <section className="space-y-4">
             <div>
@@ -382,8 +349,6 @@ export function EditProjectModal({
                 />
               </div>
             </div>
-
-           
           </section>
 
           <div className="border-t border-white/[0.06]" />
@@ -512,6 +477,7 @@ export function EditProjectModal({
                   setForm({ ...form, githubUrl: event.target.value })
                 }
                 placeholder="https://github.com/username/project"
+                maxLength={2048}
                 className={inputStyles}
               />
             </div>
@@ -525,6 +491,7 @@ export function EditProjectModal({
                   setForm({ ...form, demoUrl: event.target.value })
                 }
                 placeholder="https://your-project.com"
+                maxLength={2048}
                 className={inputStyles}
               />
             </div>

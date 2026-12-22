@@ -86,7 +86,7 @@ export function CreateMilestoneModal({
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
                 rows={3}
-                maxLength={500}
+                maxLength={1000}
                 placeholder="Describe what should be achieved..."
                 className="w-full resize-none rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-purple-500"
               />

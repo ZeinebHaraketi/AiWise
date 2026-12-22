@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 
@@ -10,26 +9,42 @@ type RouteContext = {
   params: Promise<{ projectId: string }>;
 };
 
-const milestoneStatuses = [
-  "Pending",
-  "In Progress",
-  "Completed",
-];
+const milestoneStatuses = ["Pending", "In Progress", "Completed"];
 
-export async function GET(
-  _request: Request,
-  context: RouteContext,
-) {
+function isValidDate(value: unknown) {
+  if (value === undefined || value === null || value === "") {
+    return true;
+  }
+
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  if (!match) {
+    return false;
+  }
+
+  const [, year, month, day] = match;
+
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+
+  return (
+    date.getUTCFullYear() === Number(year) &&
+    date.getUTCMonth() === Number(month) - 1 &&
+    date.getUTCDate() === Number(day)
+  );
+}
+
+export async function GET(_request: Request, context: RouteContext) {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
 
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { projectId } = await context.params;
@@ -42,10 +57,7 @@ export async function GET(
     });
 
     if (!project) {
-      return NextResponse.json(
-        { error: "Project not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
     const milestones = await prisma.projectMilestone.findMany({
@@ -64,20 +76,14 @@ export async function GET(
   }
 }
 
-export async function POST(
-  request: Request,
-  context: RouteContext,
-) {
+export async function POST(request: Request, context: RouteContext) {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
 
     if (!session) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { projectId } = await context.params;
@@ -90,10 +96,7 @@ export async function POST(
     });
 
     if (!project) {
-      return NextResponse.json(
-        { error: "Project not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
     const body: unknown = await request.json();
@@ -115,11 +118,7 @@ export async function POST(
       "position",
     ];
 
-    if (
-      Object.keys(data).some(
-        (key) => !allowedFields.includes(key),
-      )
-    ) {
+    if (Object.keys(data).some((key) => !allowedFields.includes(key))) {
       return NextResponse.json(
         { error: "Unknown milestone field" },
         { status: 400 },
@@ -140,8 +139,7 @@ export async function POST(
     if (
       data.description !== undefined &&
       data.description !== null &&
-      (typeof data.description !== "string" ||
-        data.description.length > 1000)
+      (typeof data.description !== "string" || data.description.length > 1000)
     ) {
       return NextResponse.json(
         { error: "Description must not exceed 1000 characters" },
@@ -160,17 +158,8 @@ export async function POST(
       );
     }
 
-    if (
-      data.dueDate !== undefined &&
-      data.dueDate !== null &&
-      data.dueDate !== "" &&
-      (typeof data.dueDate !== "string" ||
-        Number.isNaN(Date.parse(data.dueDate)))
-    ) {
-      return NextResponse.json(
-        { error: "Invalid due date" },
-        { status: 400 },
-      );
+    if (!isValidDate(data.dueDate)) {
+      return NextResponse.json({ error: "Invalid due date" }, { status: 400 });
     }
 
     if (
@@ -189,31 +178,20 @@ export async function POST(
       data: {
         title: data.title.trim(),
         description:
-          typeof data.description === "string"
-            ? data.description.trim()
-            : null,
-        status:
-          typeof data.status === "string"
-            ? data.status
-            : "Pending",
+          typeof data.description === "string" ? data.description.trim() : null,
+        status: typeof data.status === "string" ? data.status : "Pending",
         dueDate:
           typeof data.dueDate === "string" && data.dueDate
             ? new Date(data.dueDate)
             : null,
-        position:
-          typeof data.position === "number"
-            ? data.position
-            : 0,
+        position: typeof data.position === "number" ? data.position : 0,
         projectId,
       },
     });
 
     const progress = await updateProjectProgress(projectId);
 
-    return NextResponse.json(
-      { milestone, progress },
-      { status: 201 },
-    );
+    return NextResponse.json({ milestone, progress }, { status: 201 });
   } catch (error) {
     console.error("Milestones POST error:", error);
 
