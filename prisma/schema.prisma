@@ -19,6 +19,7 @@ model User {
   accounts      Account[]
   preferences   UserPreferences?
   projects      Project[]
+  diagrams      Diagram[]
 
   @@unique([email])
   @@map("user")
@@ -108,11 +109,35 @@ model Project {
 
   milestones  ProjectMilestone[]
   tasks       ProjectTask[]
+  diagrams      Diagram[]
 
   @@index([userId])
   @@map("project")
 }
 
+model Diagram {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  type        String
+  status      String   @default("Draft")
+
+  content     Json?
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([userId, updatedAt])
+  @@map("diagram")
+}
 
 
 model ProjectMilestone {
